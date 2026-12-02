@@ -1,0 +1,89 @@
+suite: openstack-service-user-seeds
+templates:
+  - templates/seed.yaml
+tests:
+  - it: renders nothing when disabled
+    set:
+      enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: uses correct apiVersion
+    set:
+      userDomain:
+        name: monsoon3
+        user:
+          name: disco
+          password: secret
+    asserts:
+      - equal:
+          path: apiVersion
+          value: "openstack.stable.sap.cc/v2"
+
+  - it: sets release name as resource name
+    release:
+      name: disco-seed
+    set:
+      userDomain:
+        name: monsoon3
+        user:
+          name: disco
+          password: secret
+    asserts:
+      - equal:
+          path: metadata.name
+          value: disco-seed
+
+  - it: renders only userDomain when projectDomains is empty
+    set:
+      userDomain:
+        name: monsoon3
+        user:
+          name: disco
+          password: secret
+    asserts:
+      - lengthEqual:
+          path: spec.domains
+          count: 1
+
+  - it: auto-constructs user@domain in project role assignments
+    set:
+      userDomain:
+        name: monsoon3
+        user:
+          name: disco
+          password: secret
+      projectDomains:
+        - name: ccadmin
+          projects:
+            - name: master
+              roleAssignments:
+                - role: admin
+    asserts:
+      - equal:
+          path: spec.domains[1].projects[0].role_assignments[0].user
+          value: "disco@monsoon3"
+
+  - it: supports multiple projectDomains
+    set:
+      userDomain:
+        name: monsoon3
+        user:
+          name: svc
+          password: secret
+      projectDomains:
+        - name: ccadmin
+          projects:
+            - name: master
+              roleAssignments:
+                - role: admin
+        - name: monsoon3
+          projects:
+            - name: service
+              roleAssignments:
+                - role: reader
+    asserts:
+      - lengthEqual:
+          path: spec.domains
+          count: 3

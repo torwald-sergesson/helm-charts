@@ -1,0 +1,23 @@
+enabled: true
+
+requires:
+  - monsoon3/keystone-seed
+  - monsoon3/designate-seed
+
+userDomain:
+  name: monsoon3
+  user:
+    name: disco
+    description: "DISCO (Designate IngresS Cname Operator)"
+    password: "test-password"
+    roleAssignments:
+      - role: service
+        project: service
+
+projectDomains:
+  - name: ccadmin
+    projects:
+      - name: master
+        roleAssignments:
+          - role: admin
+          - role: cloud_dns_admin

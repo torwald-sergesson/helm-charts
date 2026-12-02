@@ -1,0 +1,48 @@
+{{- if .Values.enabled }}
+apiVersion: "openstack.stable.sap.cc/v2"
+kind: OpenstackSeed
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  {{- if .Values.requires }}
+  requires:
+  {{- range .Values.requires }}
+  - {{ . }}
+  {{- end }}
+  {{- end }}
+
+  domains:
+  - name: {{ required ".Values.userDomain.name missing" .Values.userDomain.name }}
+    users:
+    - name: {{ required ".Values.userDomain.user.name missing" .Values.userDomain.user.name | quote }}
+      description: {{ .Values.userDomain.user.description | quote }}
+      password: {{ required ".Values.userDomain.user.password missing" .Values.userDomain.user.password | quote }}
+      {{- if .Values.userDomain.user.roleAssignments }}
+      role_assignments:
+      {{- range .Values.userDomain.user.roleAssignments }}
+      - role: {{ required "roleAssignment.role missing" .role | quote }}
+        {{- if .project }}
+        project: {{ .project | quote }}
+        {{- end }}
+        {{- if .domain }}
+        domain: {{ .domain | quote }}
+        {{- end }}
+        {{- if .system }}
+        system: {{ .system | quote }}
+        {{- end }}
+      {{- end }}
+      {{- end }}
+
+  {{- range .Values.projectDomains }}
+  - name: {{ required "projectDomain.name missing" .name }}
+    projects:
+    {{- range .projects }}
+    - name: {{ .name | quote }}
+      role_assignments:
+      {{- range .roleAssignments }}
+      - user: {{ printf "%s@%s" $.Values.userDomain.user.name $.Values.userDomain.name | quote }}
+        role: {{ required "roleAssignment.role missing" .role | quote }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}

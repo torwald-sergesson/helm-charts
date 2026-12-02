@@ -1,0 +1,27 @@
+enabled: true
+
+requires: []
+# - monsoon3/keystone-seed
+# - monsoon3/designate-seed
+
+userDomain:
+  name: ""
+  user:
+    name: ""
+    description: ""
+    password: ""       # vault+kvv2:// paths supported via secrets-injector
+    roleAssignments: []
+    # - role: service
+    #   project: service
+
+projectDomains: []
+# - name: ""
+#   projects:
+#     - name: ""
+#       roleAssignments:
+#         - role: ""
+#         # user is auto-constructed as <userDomain.user.name>@<userDomain.name>
+
+owner-info:
+  support-group: containers
+  helm-chart-url: https://github.com/sapcc/helm-charts/tree/master/system/openstack-service-user-seeds
